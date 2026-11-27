@@ -66,6 +66,10 @@
 .site-detail [class~="font-mono"]:not(pre):not(code):not(textarea) { font-family: var(--home-sans), Arial, sans-serif; }
 .site-theme .site-reading h1 { font-size: clamp(36px, 4.8vw, 64px); }
 .site-reading article { min-width: 0; }
+.site-theme .blog-offer h2 { font-size: 25px; font-weight: 600; line-height: 1.16; letter-spacing: -.035em; }
+.site-theme .blog-offer[data-placement="sidebar"] h2 { font-size: 21px; }
+.site-theme .blog-offer :is(input, select) { font-size: 16px; }
+.site-theme .blog-offer-backdrop { backdrop-filter: blur(6px); }
 .site-reading article :is(table, pre) { max-width: 100%; overflow-x: auto; }
 .site-reading article :is(h2, h3) { scroll-margin-top: 32px; }
 @media (min-width: 768px) {

@@ -33,6 +33,7 @@ import { prepareBlogPostForSave } from '@/lib/adminContentAdapters';
 import { INITIAL_HOME_CONTENT, SERVICE_URL_MAP, cleanAdminText } from '@/lib/adminConfig';
 import { useAdminContent } from '@/hooks/useAdminContent';
 import { addSlugToRegistry } from '@/lib/slugRegistry';
+import { blogOfferBoxForPost, defaultBlogOfferBox } from '@/lib/blogOfferDefaults.mjs';
 
 const BLOG_JSON_EXAMPLE = {
   slug: "local-seo-checklist-for-dentists",
@@ -971,12 +972,13 @@ function LeadsView() {
                       </>
                     )}
                     <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Website</th>
+                    {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Area</th>}
                     {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Message</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {activeTab === 'leads' && leads.length === 0 && (
-                    <tr><td colSpan="6" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No leads captured yet.</td></tr>
+                    <tr><td colSpan="7" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No leads captured yet.</td></tr>
                   )}
                   {activeTab === 'scans' && scans.length === 0 && (
                     <tr><td colSpan="2" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No scans run yet.</td></tr>
@@ -987,13 +989,14 @@ function LeadsView() {
                       <td className="py-4 px-6 text-xs text-gray-500 font-mono group-hover:text-gray-400">{lead.date}</td>
                       <td className="py-4 px-6 text-sm font-bold text-white">{lead.name ? lead.name : <span className="text-gray-500 italic font-medium">Anonymous</span>}</td>
                       <td className="py-4 px-6">
-                        <div className="text-sm font-medium text-emerald-400">{lead.email}</div>
+                        <div className="text-sm font-medium text-emerald-400">{lead.contact || lead.email}</div>
                         {lead.phone && <div className="text-xs text-gray-500 mt-1 tracking-wider">📞 {lead.phone}</div>}
                       </td>
                       <td className="py-4 px-6">
-                        {lead.goal ? (
+                        {lead.sourceBlogSlug || lead.primaryGoal || lead.goal ? (
                           <div className="flex flex-col gap-2">
-                            <span className="inline-block w-fit px-3 py-1 bg-blue-600/20 text-blue-400 border border-blue-500/30 text-[9px] uppercase tracking-widest rounded-full font-bold">{lead.goal}</span>
+                            {(lead.primaryGoal || lead.goal) && <span className="inline-block w-fit px-3 py-1 bg-blue-600/20 text-blue-400 border border-blue-500/30 text-[9px] uppercase tracking-widest rounded-full font-bold">{lead.primaryGoal || lead.goal}</span>}
+                            {lead.sourceBlogSlug && <span className="text-xs text-gray-300">/blog/{lead.sourceBlogSlug}</span>}
                             {lead.source && <span className="text-[10px] uppercase tracking-widest text-gray-600">{lead.source.replaceAll('_', ' ')}</span>}
                           </div>
                         ) : (
@@ -1005,6 +1008,7 @@ function LeadsView() {
                           <a href={lead.website.startsWith('http') ? lead.website : `https://${lead.website}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#3b82f6] hover:underline transition-colors">{lead.website}</a>
                         ) : <span className="text-gray-600 italic">N/A</span>}
                       </td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{lead.postcode || <span className="text-gray-600 italic">N/A</span>}</td>
                       <td className="max-w-xs whitespace-normal py-4 px-6 text-sm font-medium leading-relaxed text-gray-400">{lead.message || <span className="text-gray-700 italic">No message</span>}</td>
                     </tr>
                   ))}
@@ -1650,6 +1654,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
         id: 'section-1', heading: '', contentType: 'default', content: [''], list: [], subheadings: [], comparison: null 
       }),
       toolBlock: b.toolBlock || { title: 'Free System Audit', description: 'Find out exactly where your digital architecture is failing.', ctaText: 'Start Audit', ctaLink: '/seoauditor' },
+      offerBox: blogOfferBoxForPost(b, pageId || b.slug),
       downloadAsset: b.downloadAsset || { enabled: false },
       relatedCaseStudies: b.relatedCaseStudies || [],
       relatedPosts: b.relatedPosts || [],
@@ -1785,9 +1790,12 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
         
         {/* === HEADER & DELETE === */}
         <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
-          <h2 className="font-black text-2xl uppercase tracking-widest text-purple-400">
-            {isEditing ? `Editing Blog: /${pageId}` : 'Strict Article Architecture'}
-          </h2>
+          <div>
+            <h2 className="font-black text-2xl uppercase tracking-widest text-purple-400">
+              {isEditing ? `Editing Blog: /${pageId}` : 'Strict Article Architecture'}
+            </h2>
+            <a href="#blog-offer-box" className="mt-2 inline-block text-xs font-semibold text-blue-400 underline">Blog Offer Box: {formData.offerBox?.enabled ? 'On' : 'Off'} — jump to settings</a>
+          </div>
           {isEditing && (
               <button type="button" onClick={handleDelete} disabled={isDeleting} className="px-4 py-2 border border-red-500/50 text-red-500 text-xs font-bold uppercase tracking-widest rounded hover:bg-red-500/10">
                 {isDeleting ? 'Deleting...' : 'Delete Post'}
@@ -1800,7 +1808,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
             title="Import a blog or guide from JSON"
             description="Use mainQuestion for the AEO snippet area. If mainQuestion is missing, that field stays empty. Keep tldr as an empty array unless you have strong summary bullets."
             example={BLOG_JSON_EXAMPLE}
-            onImport={(payload) => setFormData((prev) => ({ ...prev, ...applyBlogJsonImport(payload) }))}
+            onImport={(payload) => setFormData((prev) => ({ ...prev, ...applyBlogJsonImport(payload), offerBox: { ...prev.offerBox, ...(payload.offerBox || {}) } }))}
           />
           
           {/* === SECTION 1: URL & METADATA === */}
@@ -1959,6 +1967,36 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
               </div>
             ))}
           </div>
+
+          <details id="blog-offer-box" className="rounded-lg border border-white/10 bg-[#0a0a0a] p-6 text-white">
+            <summary className="cursor-pointer text-sm font-bold">Blog Offer Box {formData.offerBox?.enabled ? '(On)' : '(Off)'}</summary>
+            <div className="mt-5 space-y-4">
+              <label className="flex items-center gap-3 text-sm">
+                <input type="checkbox" checked={formData.offerBox?.enabled === true} onChange={(event) => setFormData((current) => ({ ...current, offerBox: { ...current.offerBox, enabled: event.target.checked } }))} className="h-4 w-4 accent-blue-500" />
+                Enable Offer Box on this Blog
+              </label>
+              <button type="button" onClick={() => setFormData((current) => {
+                const { enabled, showExitModal, ...copy } = defaultBlogOfferBox(current.slug || pageId);
+                return { ...current, offerBox: { ...current.offerBox, ...copy } };
+              })} className="rounded border border-white/20 px-3 py-2 text-xs font-semibold hover:bg-white/10">Load Default $299 5-Keyword Strategy Copy</button>
+              <div className="grid gap-4 md:grid-cols-2">
+                {['badge', 'heading', 'price', 'compareAtPrice', 'ctaText'].map((field) => (
+                  <label key={field} className="grid gap-1 text-xs font-semibold text-gray-400">
+                    {field === 'compareAtPrice' ? 'Compare-at price' : field === 'ctaText' ? 'Button text' : field.charAt(0).toUpperCase() + field.slice(1)}
+                    <input value={formData.offerBox?.[field] || ''} onChange={(event) => setFormData((current) => ({ ...current, offerBox: { ...current.offerBox, [field]: event.target.value } }))} className="rounded border border-white/10 bg-[#111] p-3 text-sm text-white outline-none focus:border-blue-500" />
+                  </label>
+                ))}
+              </div>
+              <label className="grid gap-1 text-xs font-semibold text-gray-400">
+                Description
+                <textarea rows={4} value={formData.offerBox?.description || ''} onChange={(event) => setFormData((current) => ({ ...current, offerBox: { ...current.offerBox, description: event.target.value } }))} className="rounded border border-white/10 bg-[#111] p-3 text-sm text-white outline-none focus:border-blue-500" />
+              </label>
+              <label className="flex items-center gap-3 text-sm">
+                <input type="checkbox" checked={formData.offerBox?.showExitModal === true} onChange={(event) => setFormData((current) => ({ ...current, offerBox: { ...current.offerBox, showExitModal: event.target.checked } }))} className="h-4 w-4 accent-blue-500" />
+                Show optional exit-intent modal
+              </label>
+            </div>
+          </details>
 
           {/* === SECTION 5: PREMIUM CTA TOOL BLOCK === */}
           <div className="p-6 bg-[#0a0a0a] border border-white/10 rounded-lg space-y-4">

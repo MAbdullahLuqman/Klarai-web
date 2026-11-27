@@ -9,6 +9,8 @@ import { stripHtml } from '@/lib/html';
 import { safeGetDoc } from '@/lib/firestore-safe';
 import { hydrateCaseStudyRefs } from '@/lib/caseStudies';
 import RelatedCaseStudies from '@/components/RelatedCaseStudies';
+import { BlogOfferBox, BlogOfferExitModal } from '@/components/BlogOfferBox';
+import { blogOfferBoxForPost } from '@/lib/blogOfferDefaults.mjs';
 
 // 1. IMPORT OUR LIVE EDITOR WRAPPER
 import LiveEditableField from '@/components/LiveEditableField';
@@ -106,6 +108,9 @@ export default async function BlogPostPage({ params }) {
   const relatedCaseStudies = await hydrateCaseStudyRefs(post.relatedCaseStudies || []);
   const plainTitle = stripHtml(post.hero?.title || slug);
   const plainDescription = stripHtml(post.hero?.description);
+  const offerBox = blogOfferBoxForPost(post, slug);
+  const offerEnabled = offerBox.enabled === true;
+  const hasSummary = post.tldr?.length > 0 && post.tldr[0] !== "";
 
   const tags = [];
   if (post.serviceTag && post.serviceTag !== 'general') tags.push(post.serviceTag.toUpperCase());
@@ -142,7 +147,7 @@ export default async function BlogPostPage({ params }) {
   } : null;
 
   return (
-    <div className="site-detail site-reading bg-[#f4efe4] text-[#2f3438] font-sans selection:bg-[#ad5b2b] selection:text-white min-h-screen relative">
+    <div className={`site-detail site-reading font-sans selection:bg-[#ad5b2b] selection:text-white min-h-screen relative ${offerEnabled ? "bg-[#F5F2EB] text-[#1C1917]" : "bg-[#f4efe4] text-[#2f3438]"}`}>
       
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
@@ -179,7 +184,7 @@ export default async function BlogPostPage({ params }) {
           </header>
 
           {/* TL;DR SUMMARY */}
-          {post.tldr && post.tldr.length > 0 && post.tldr[0] !== "" && (
+          {hasSummary && (
             <section className="bg-white border border-black/8 p-8 rounded-[1.1rem] shadow-sm">
               <h2 className="text-xs font-black uppercase tracking-widest text-[#ad5b2b] mb-5">TL;DR Summary</h2>
               <ul className="space-y-3">
@@ -192,6 +197,8 @@ export default async function BlogPostPage({ params }) {
               </ul>
             </section>
           )}
+
+          {offerEnabled && hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} placement="inline" />}
 
           {/* MAIN BLOG QUESTION */}
           {post.quickAnswer && (
@@ -212,6 +219,8 @@ export default async function BlogPostPage({ params }) {
               ))}
             </section>
           )}
+
+          {offerEnabled && !hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} placement="inline" />}
 
           {post.downloadAsset?.enabled === true && (
             <section className="rounded-[1.35rem] border border-[#ad5b2b]/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.05)]">
@@ -358,7 +367,7 @@ export default async function BlogPostPage({ params }) {
         </article>
 
         {/* SIDEBAR (Architecture Index) */}
-        <aside className="hidden lg:block w-[300px] shrink-0 sticky top-32 h-fit max-h-[80vh] overflow-y-auto no-scrollbar pt-6">
+        <aside className={`hidden lg:block w-[300px] shrink-0 sticky h-fit overflow-y-auto no-scrollbar pt-6 ${offerEnabled ? "top-8 max-h-[calc(100vh-2rem)]" : "top-32 max-h-[80vh]"}`}>
           <div className="border-l-2 border-gray-100 pl-6">
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">Architecture Index</h3>
             <ul className="space-y-4 text-sm font-bold">
@@ -375,6 +384,8 @@ export default async function BlogPostPage({ params }) {
                 </li>
               ))}
             </ul>
+
+            {offerEnabled && <div className="mt-7"><BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} /></div>}
             
             <div className="mt-10 pt-8 border-t border-gray-100">
                <Link href="/seoauditor" className="flex items-center justify-center gap-2 w-full bg-[#ccff00] text-[#2f3438] py-3 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-[#b3e600] transition-all shadow-md">
@@ -386,6 +397,7 @@ export default async function BlogPostPage({ params }) {
         </aside>
 
       </div>
+      {offerEnabled && offerBox.showExitModal === true && <BlogOfferExitModal offer={offerBox} slug={slug} title={plainTitle} />}
     </div>
   );
 }
