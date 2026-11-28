@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import posthog from "posthog-js";
 
 export default function ServiceLeadForm({ service = "Service enquiry" }) {
   const [form, setForm] = useState({ name: "", email: "", website: "", problem: "", company: "" });
@@ -25,6 +26,7 @@ export default function ServiceLeadForm({ service = "Service enquiry" }) {
         problem: form.problem.trim(),
         capturedAt: serverTimestamp(),
       });
+      posthog.capture("service_lead_submitted", { service });
       setStatus("sent");
       setForm({ name: "", email: "", website: "", problem: "", company: "" });
     } catch (error) {
