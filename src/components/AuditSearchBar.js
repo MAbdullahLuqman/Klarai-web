@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import posthog from "posthog-js";
 
 export default function AuditSearchBar({ className = "" }) {
   const [url, setUrl] = useState('');
@@ -10,6 +11,7 @@ export default function AuditSearchBar({ className = "" }) {
     e.preventDefault();
     if (!url) return;
     // Sends the user to the auditor page with auto=true to trigger the scan instantly
+    posthog.capture("seo_audit_requested");
     router.push(`/seoauditor?url=${encodeURIComponent(url)}&auto=true`);
   };
 

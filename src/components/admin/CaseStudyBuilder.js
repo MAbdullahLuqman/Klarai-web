@@ -10,6 +10,7 @@ import SeoChecklist from "./SeoChecklist";
 import RelatedContentPicker from "./RelatedContentPicker";
 import CaseStudySectionEditor from "./CaseStudySectionEditor";
 import { addSlugToRegistry } from "@/lib/slugRegistry";
+import posthog from "posthog-js";
 
 const emptyStudy = {
   title: "",
@@ -157,6 +158,10 @@ export default function CaseStudyBuilder({ collections = {}, initialStudyId = ""
         await addSlugToRegistry("case_studies", cleaned.slug);
       }
       await loadStudies();
+      posthog.capture("admin_case_study_saved", {
+        content_status: cleaned.status,
+        is_new: !previous,
+      });
       setActiveId(id);
       onSaved?.();
       alert("Case study saved.");
@@ -170,6 +175,7 @@ export default function CaseStudyBuilder({ collections = {}, initialStudyId = ""
   const remove = async () => {
     if (!activeId || !window.confirm(`Delete case study ${activeId}? Prefer archive unless this is a mistake.`)) return;
     await deleteDoc(doc(db, "case_studies", activeId));
+    posthog.capture("admin_case_study_deleted");
     await loadStudies();
     startNew();
     onSaved?.();

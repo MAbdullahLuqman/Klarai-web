@@ -5,6 +5,7 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { db } from "@/lib/firebase";
 import { normalizeBlogWebsite, validateBlogOfferForm } from "@/lib/blogOfferValidation.mjs";
+import posthog from "posthog-js";
 
 const goals = [
   "More Emergency / Call-Out Jobs",
@@ -56,6 +57,7 @@ export function BlogOfferForm({ offer, slug, title }) {
         offerPrice: offer.price || "$299",
         createdAt: serverTimestamp(),
       });
+      posthog.capture("blog_offer_requested", { primary_goal: form.primaryGoal || "not_selected" });
       setStatus("sent");
       suppressModal();
     } catch (submissionError) {

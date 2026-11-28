@@ -3,6 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import posthog from "posthog-js";
 import {
   Activity,
   AlertTriangle,
@@ -222,6 +223,7 @@ function AuditorCore() {
     setLoading(true);
     setError("");
     setResult(null);
+    posthog.capture("seo_audit_started", { mode });
 
     try {
       const targetUrl = overrideUrl || url;
@@ -229,6 +231,11 @@ function AuditorCore() {
         ? runLocalAudit(html, { url: targetUrl, keyword })
         : await runUrlAudit(targetUrl, keyword);
       setResult(data);
+      posthog.capture("seo_audit_completed", {
+        mode,
+        overall_score: data.scores.overall,
+        checks_count: data.checks.length,
+      });
       setFilter("all");
       setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     } catch (auditError) {
@@ -380,7 +387,7 @@ function AuditorCore() {
         <section ref={reportRef} className="px-5 pb-24 sm:px-8 lg:px-12">
           <div id="seo-audit-report" className="mx-auto max-w-[1240px] space-y-5">
             <div className="hide-on-print flex justify-end">
-              <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
+              <button onClick={() => { posthog.capture("seo_audit_report_downloaded"); window.print(); }} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
                 <Download size={16} />
                 Download PDF
               </button>

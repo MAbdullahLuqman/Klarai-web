@@ -1,21 +1,43 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import posthog from 'posthog-js';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 const AdminModeContext = createContext();
+const isPostHogConfigured = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
+);
 
 export function AdminModeProvider({ children }) {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [viewMode, setViewMode] = useState('user'); // 'admin' or 'user'
   const [authLoading, setAuthLoading] = useState(true);
+  const identifiedUserId = useRef(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
+        if (isPostHogConfigured && identifiedUserId.current && identifiedUserId.current !== user.uid) {
+          posthog.reset();
+        }
+
+        if (isPostHogConfigured && identifiedUserId.current !== user.uid) {
+          posthog.identify(user.uid, {
+            email: user.email || undefined,
+            name: user.displayName || undefined,
+          });
+          identifiedUserId.current = user.uid;
+        }
+
         setIsAdminLoggedIn(true);
         setViewMode('admin'); // Default to admin view if they are logged in
       } else {
+        if (isPostHogConfigured && identifiedUserId.current) {
+          posthog.reset();
+          identifiedUserId.current = null;
+        }
+
         setIsAdminLoggedIn(false);
         setViewMode('user');
       }
