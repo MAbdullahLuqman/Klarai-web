@@ -198,7 +198,7 @@ export default async function BlogPostPage({ params }) {
             </section>
           )}
 
-          {offerEnabled && hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} placement="inline" />}
+          {offerEnabled && hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} />}
 
           {/* MAIN BLOG QUESTION */}
           {post.quickAnswer && (
@@ -220,7 +220,7 @@ export default async function BlogPostPage({ params }) {
             </section>
           )}
 
-          {offerEnabled && !hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} placement="inline" />}
+          {offerEnabled && !hasSummary && <BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} />}
 
           {post.downloadAsset?.enabled === true && (
             <section className="rounded-[1.35rem] border border-[#ad5b2b]/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.05)]">
@@ -367,7 +367,7 @@ export default async function BlogPostPage({ params }) {
         </article>
 
         {/* SIDEBAR (Architecture Index) */}
-        <aside className={`hidden lg:block w-[300px] shrink-0 sticky h-fit overflow-y-auto no-scrollbar pt-6 ${offerEnabled ? "top-8 max-h-[calc(100vh-2rem)]" : "top-32 max-h-[80vh]"}`}>
+        <aside className="hidden lg:block w-[300px] shrink-0 sticky top-32 h-fit max-h-[80vh] overflow-y-auto no-scrollbar pt-6">
           <div className="border-l-2 border-gray-100 pl-6">
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">Architecture Index</h3>
             <ul className="space-y-4 text-sm font-bold">
@@ -385,8 +385,6 @@ export default async function BlogPostPage({ params }) {
               ))}
             </ul>
 
-            {offerEnabled && <div className="mt-7"><BlogOfferBox offer={offerBox} slug={slug} title={plainTitle} /></div>}
-            
             <div className="mt-10 pt-8 border-t border-gray-100">
                <Link href="/seoauditor" className="flex items-center justify-center gap-2 w-full bg-[#ccff00] text-[#2f3438] py-3 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-[#b3e600] transition-all shadow-md">
                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>

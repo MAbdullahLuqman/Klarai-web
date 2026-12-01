@@ -10,7 +10,7 @@ test("accepts valid email or WhatsApp and rejects invalid contact and URL", () =
   assert.equal(normalizeBlogWebsite("klarai.uk"), "https://klarai.uk/");
   assert.equal(normalizeBlogWebsite("example.com/services"), "https://example.com/services");
   assert.equal(validateBlogOfferForm({ ...lead, contact: "+44 7700 900123" }), "");
-  assert.match(validateBlogOfferForm({ ...lead, website: "javascript:alert(1)" }), /website URL/);
+  assert.match(validateBlogOfferForm({ ...lead, website: "javascript:alert(1)" }), /valid website/);
   assert.match(validateBlogOfferForm({ ...lead, contact: "not a contact" }), /valid email/);
   assert.match(validateBlogOfferForm({ ...lead, postcode: "" }), /Complete all fields/);
 });

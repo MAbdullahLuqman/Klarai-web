@@ -93,17 +93,16 @@ export function BlogOfferForm({ offer, slug, title }) {
   );
 }
 
-export function BlogOfferBox({ offer, slug, title, placement = "sidebar" }) {
-  const inline = placement === "inline";
+export function BlogOfferBox({ offer, slug, title }) {
   return (
-    <section aria-label="Blog offer" data-placement={placement} className={`${inline ? "bg-[#EFECE6] p-6 sm:p-7 lg:grid lg:grid-cols-[1fr_0.9fr] lg:gap-8" : "bg-[#FAF8F5] p-5"} blog-offer rounded-xl border border-[#D8D2C9] text-[#1C1917]`}>
-      <div className={inline ? "mb-6 lg:mb-0" : "mb-5"}>
+    <section aria-label="Blog offer" className="blog-offer rounded-xl border border-[#D8D2C9] bg-[#EFECE6] p-6 text-[#1C1917] sm:p-7 lg:grid lg:grid-cols-[1fr_0.9fr] lg:gap-8">
+      <div className="mb-6 lg:mb-0">
         {offer.badge && <p className="mb-4 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-600"><span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A65B32]" />{offer.badge}</p>}
         <h2 className="mb-4 leading-tight tracking-tight text-[#1C1917]">{offer.heading || "Your 5-keyword growth strategy"}</h2>
         {offer.description && <p className="mb-5 text-sm leading-relaxed text-stone-700">{offer.description}</p>}
         {(offer.price || offer.compareAtPrice) && <p className="flex items-baseline gap-2 border-t border-[#D8D2C9] pt-4"><strong className="text-2xl font-semibold">{offer.price || "$299"}</strong>{offer.compareAtPrice && <del className="text-sm text-stone-500">{offer.compareAtPrice}</del>}<span className="ml-auto text-[11px] uppercase tracking-wider text-stone-500">one time</span></p>}
       </div>
-      <div className={inline ? "lg:border-l lg:border-[#D8D2C9] lg:pl-8" : "border-t border-[#D8D2C9] pt-4"}>
+      <div className="lg:border-l lg:border-[#D8D2C9] lg:pl-8">
         <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-600">Tell us where to focus</p>
         <BlogOfferForm offer={offer} slug={slug} title={title} />
       </div>
