@@ -6,6 +6,7 @@ import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { INITIAL_DATA } from "@/lib/adminConfig";
 import { mergeServicePageContent } from "@/lib/service-page-content";
+import posthog from "posthog-js";
 
 const AUTH_MESSAGES = {
   "auth/invalid-credential": "Invalid email or password.",
@@ -187,6 +188,7 @@ export function useAdminContent() {
     setIsSaving(true);
     try {
       await setDoc(doc(db, "pages", activeTab), content[activeTab], { merge: true });
+      posthog.capture("admin_service_content_saved", { service: activeTab });
       alert(`Success! ${activeTab.toUpperCase()} content synced to Firebase live database.`);
     } catch {
       alert("Failed to save. Check your Firebase connection.");

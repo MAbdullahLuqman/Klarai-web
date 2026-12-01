@@ -5,6 +5,7 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import TipTapEditor from './TipTapEditor';
 import { useAdminMode } from '@/context/AdminModeContext';
 import { normalizeStoredHtml } from '@/lib/html';
+import posthog from "posthog-js";
 
 export default function LiveEditableField({ collectionName = 'blog_posts', docId, fieldPath, initialHtml, isHeading = false }) {
   const { isAdminLoggedIn, viewMode, authLoading } = useAdminMode(); 
@@ -43,6 +44,7 @@ export default function LiveEditableField({ collectionName = 'blog_posts', docId
 
       // Save the properly structured document back to Firebase
       await updateDoc(docRef, data);
+      posthog.capture("admin_live_content_saved", { collection: collectionName });
       setIsEditing(false);
 
     } catch (error) {

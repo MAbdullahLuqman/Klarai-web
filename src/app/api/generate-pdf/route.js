@@ -1,6 +1,16 @@
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
-import { NextResponse } from 'next/server';
+import { SeverityNumber } from '@opentelemetry/api-logs';
+import { after, NextResponse } from 'next/server';
+import { posthogLogProvider } from '../../../../instrumentation';
+
+const log = posthogLogProvider?.getLogger('klarai-web.pdf');
+
+function flushPostHogLogs() {
+  if (posthogLogProvider) {
+    after(() => posthogLogProvider.forceFlush().catch(() => {}));
+  }
+}
 
 export async function POST(req) {
   try {
@@ -142,6 +152,13 @@ export async function POST(req) {
     });
 
     await browser.close();
+
+    log?.emit({
+      body: 'SEO audit PDF generated',
+      severityNumber: SeverityNumber.INFO,
+      attributes: { route: '/api/generate-pdf', operation: 'seo_audit_pdf_generation' },
+    });
+    flushPostHogLogs();
 
     // 6. Return the raw PDF to the client
     return new NextResponse(pdfBuffer, {

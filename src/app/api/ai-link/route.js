@@ -1,5 +1,48 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { NextResponse } from 'next/server';
+import { randomUUID } from 'crypto';
+import { SeverityNumber } from '@opentelemetry/api-logs';
+import { after, NextResponse } from 'next/server';
+import { posthogLogProvider } from '../../../../instrumentation';
+import { posthog } from '@/lib/posthog-server';
+
+const log = posthogLogProvider?.getLogger('klarai-web.ai-link');
+
+function flushPostHogLogs() {
+  if (posthogLogProvider) {
+    after(() => posthogLogProvider.forceFlush().catch(() => {}));
+  }
+}
+
+async function captureAiGeneration({ traceId, prompt, response, output, error, startedAt }) {
+  if (!posthog) return;
+
+  const usage = response?.usageMetadata;
+
+  try {
+    posthog.capture({
+      distinctId: traceId,
+      event: '$ai_generation',
+      properties: {
+        $ai_trace_id: traceId,
+        $ai_session_id: null,
+        $ai_span_id: randomUUID(),
+        $ai_span_name: 'internal_link_suggestion',
+        $ai_model: 'gemini-1.0-pro',
+        $ai_provider: 'gemini',
+        $ai_input: [{ role: 'user', content: prompt }],
+        $ai_input_tokens: usage?.promptTokenCount,
+        $ai_output_choices: output ? [{ role: 'assistant', content: output }] : undefined,
+        $ai_output_tokens: usage?.candidatesTokenCount,
+        $ai_latency: (Date.now() - startedAt) / 1000,
+        $ai_is_error: Boolean(error),
+        $ai_error: error ? (error.message || String(error)) : undefined,
+      },
+    });
+    await posthog.flush().catch(() => {});
+  } catch {
+    // Analytics must not affect the Gemini request or response.
+  }
+}
 
 export async function POST(req) {
   try {
@@ -14,8 +57,8 @@ export async function POST(req) {
 
     if (!text) return NextResponse.json({ error: 'No text provided' }, { status: 400 });
 
-// The globally available, ultra-stable 1.0 architecture
-const model = genAI.getGenerativeModel({ model: 'gemini-1.0-pro' });
+    // The globally available, ultra-stable 1.0 architecture
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.0-pro' });
 
     const prompt = `
       You are an expert technical SEO internal linker. 
@@ -33,14 +76,35 @@ const model = genAI.getGenerativeModel({ model: 'gemini-1.0-pro' });
       5. DO NOT force a link if it does not naturally fit.
       6. Return ONLY the raw updated HTML string. Do not wrap it in markdown blockquotes like \`\`\`html.
     `;
+    const traceId = randomUUID();
+    const startedAt = Date.now();
 
-    const result = await model.generateContent(prompt);
-    const aiResponse = result.response.text().trim();
+    try {
+      const result = await model.generateContent(prompt);
+      const aiResponse = result.response.text().trim();
 
-    const cleanHtml = aiResponse.replace(/^```html\s*/i, '').replace(/```\s*$/i, '');
+      await captureAiGeneration({
+        traceId,
+        prompt,
+        response: result.response,
+        output: aiResponse,
+        startedAt,
+      });
 
-    return NextResponse.json({ updatedText: cleanHtml });
+      const cleanHtml = aiResponse.replace(/^```html\s*/i, '').replace(/```\s*$/i, '');
 
+      log?.emit({
+        body: 'Internal link suggestion completed',
+        severityNumber: SeverityNumber.INFO,
+        attributes: { route: '/api/ai-link', operation: 'internal_link_suggestion' },
+      });
+      flushPostHogLogs();
+
+      return NextResponse.json({ updatedText: cleanHtml });
+    } catch (error) {
+      await captureAiGeneration({ traceId, prompt, error, startedAt });
+      throw error;
+    }
   } catch (error) {
     // 3. Expose the actual Google API error to the frontend
     console.error('Detailed AI Linking Error:', error.message || error);

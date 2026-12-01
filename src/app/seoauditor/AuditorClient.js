@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import posthog from "posthog-js";
 import {
   Activity,
   AlertTriangle,
@@ -226,6 +227,7 @@ function AuditorCore() {
     setError("");
     setSaveError("");
     setResult(null);
+    posthog.capture("seo_audit_started", { mode });
 
     try {
       const targetUrl = overrideUrl || url;
@@ -233,6 +235,11 @@ function AuditorCore() {
         ? runLocalAudit(html, { url: targetUrl, keyword })
         : await runUrlAudit(targetUrl, keyword);
       setResult(data);
+      posthog.capture("seo_audit_completed", {
+        mode,
+        overall_score: data.scores.overall,
+        checks_count: data.checks.length,
+      });
       setFilter("all");
       setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
       try {
@@ -397,7 +404,7 @@ function AuditorCore() {
           <div id="seo-audit-report" className="mx-auto max-w-[1240px] space-y-5">
             {saveError && <p role="alert" className="hide-on-print rounded-md border border-red-700/25 bg-red-700/10 px-4 py-3 text-sm font-bold text-red-800">{saveError}</p>}
             <div className="hide-on-print flex justify-end">
-              <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
+              <button onClick={() => { posthog.capture("seo_audit_report_downloaded"); window.print(); }} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
                 <Download size={16} />
                 Download PDF
               </button>

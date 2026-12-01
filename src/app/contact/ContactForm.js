@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import posthog from "posthog-js";
 
 const goals = ["SEO help", "AI visibility", "Website help", "Not sure yet"];
 
@@ -32,6 +33,7 @@ export default function ContactForm() {
         goal: form.goal,
         capturedAt: serverTimestamp(),
       });
+      posthog.capture("contact_lead_submitted", { goal: form.goal });
       setStatus("sent");
       setForm({ name: "", email: "", goal: "Not sure yet", company: "" });
     } catch (error) {
