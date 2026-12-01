@@ -47,7 +47,7 @@
 .home-results-brands { display: flex; align-items: center; justify-content: center; gap: 32px; margin-top: 28px; }
 .home-results-brands img { display: block; width: auto; object-fit: contain; }
 .home-results-brands img:first-child { height: 42px; }
-.home-results-brands img:last-child { height: 18px; }
+.home-results-brands img:last-child { height: 18px; filter: brightness(0); }
 .home-results-grid { display: grid; gap: 28px; }
 .home-result-card { border-top: 2px solid #ad5b2b; padding-top: 24px; display: flex; flex-direction: column; }
 .home-result-card strong { font-size: clamp(62px, 7vw, 92px); font-weight: 400; line-height: 1; letter-spacing: -.075em; }

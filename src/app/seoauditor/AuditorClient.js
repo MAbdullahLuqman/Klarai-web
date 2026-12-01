@@ -3,6 +3,8 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import {
   Activity,
   AlertTriangle,
@@ -214,6 +216,7 @@ function AuditorCore() {
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const hasTriggeredAuto = useRef(false);
   const reportRef = useRef(null);
 
@@ -221,6 +224,7 @@ function AuditorCore() {
     event?.preventDefault();
     setLoading(true);
     setError("");
+    setSaveError("");
     setResult(null);
 
     try {
@@ -231,6 +235,18 @@ function AuditorCore() {
       setResult(data);
       setFilter("all");
       setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      try {
+        await addDoc(collection(db, "scans"), {
+          website: data.url || targetUrl.trim() || "Pasted HTML",
+          keyword: keyword.trim(),
+          mode,
+          score: data.scores.overall,
+          scannedAt: serverTimestamp(),
+        });
+      } catch (saveFailure) {
+        console.error("Audit scan could not be saved:", saveFailure);
+        setSaveError("Your report is ready, but this scan could not be saved to our records.");
+      }
     } catch (auditError) {
       setError(auditError?.message || "Something went wrong while auditing that page.");
     } finally {
@@ -339,7 +355,7 @@ function AuditorCore() {
                 {error}
               </p>
             )}
-            <p className="mt-5 border-t border-black/8 pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-black/38">Powered by Gemini. Built for business owners, marketers, developers and agencies.</p>
+            <p className="mt-5 border-t border-black/8 pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-black/38">Scan URL and score are saved for internal analytics. Pasted HTML is not saved.</p>
           </form>
         </div>
       </section>
@@ -379,6 +395,7 @@ function AuditorCore() {
       {result && (
         <section ref={reportRef} className="px-5 pb-24 sm:px-8 lg:px-12">
           <div id="seo-audit-report" className="mx-auto max-w-[1240px] space-y-5">
+            {saveError && <p role="alert" className="hide-on-print rounded-md border border-red-700/25 bg-red-700/10 px-4 py-3 text-sm font-bold text-red-800">{saveError}</p>}
             <div className="hide-on-print flex justify-end">
               <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
                 <Download size={16} />

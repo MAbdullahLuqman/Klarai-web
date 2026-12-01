@@ -972,6 +972,7 @@ function LeadsView() {
                       </>
                     )}
                     <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Website</th>
+                    {activeTab === 'scans' && <><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Keyword</th><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Score</th></>}
                     {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Area</th>}
                     {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Message</th>}
                   </tr>
@@ -981,7 +982,7 @@ function LeadsView() {
                     <tr><td colSpan="7" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No leads captured yet.</td></tr>
                   )}
                   {activeTab === 'scans' && scans.length === 0 && (
-                    <tr><td colSpan="2" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No scans run yet.</td></tr>
+                    <tr><td colSpan="4" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No scans run yet.</td></tr>
                   )}
 
                   {activeTab === 'leads' && leads.map((lead) => (
@@ -1017,8 +1018,10 @@ function LeadsView() {
                     <tr key={scan.id} className="hover:bg-white/5 transition-colors group">
                       <td className="py-4 px-6 text-xs text-gray-500 font-mono group-hover:text-gray-400">{scan.date}</td>
                       <td className="py-4 px-6 text-sm font-bold text-white">
-                        <a href={scan.website?.startsWith('http') ? scan.website : `https://${scan.website}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#3b82f6] hover:underline transition-colors">{scan.website}</a>
+                        {scan.website && scan.website !== 'Pasted HTML' ? <a href={scan.website.startsWith('http') ? scan.website : `https://${scan.website}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#3b82f6] hover:underline transition-colors">{scan.website}</a> : <span>{scan.website || 'Unknown'}</span>}
                       </td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{scan.keyword || '—'}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{typeof scan.score === 'number' ? `${scan.score}/100` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
