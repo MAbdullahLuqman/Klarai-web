@@ -12,8 +12,7 @@ import RelatedCaseStudies from '@/components/RelatedCaseStudies';
 import { BlogOfferBox, BlogOfferExitModal } from '@/components/BlogOfferBox';
 import { blogOfferBoxForPost } from '@/lib/blogOfferDefaults.mjs';
 
-// 1. IMPORT OUR LIVE EDITOR WRAPPER
-import LiveEditableField from '@/components/LiveEditableField';
+import HtmlContent from '@/components/HtmlContent';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,11 +32,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-// ==========================================
-// RENDERER: PURE DARK MODE SAAS COMPARISON CARDS
-// Now fully live-editable!
-// ==========================================
-const renderComparisonCards = (comp, basePath, slug) => {
+const renderComparisonCards = (comp) => {
   if (!comp || !comp.cards || comp.cards.length === 0) return null;
   
   return (
@@ -55,7 +50,7 @@ const renderComparisonCards = (comp, basePath, slug) => {
             {isHighlighted && (
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] text-center">
                 <span className="bg-[#e0f2fe] text-[#ad5b2b] text-[10px] font-black uppercase tracking-[0.1em] px-4 py-2 rounded-full shadow-lg border border-[#bae6fd] inline-block w-fit max-w-full truncate">
-                  <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.badge`} initialHtml={card.badge} isHeading={true} />
+                  <HtmlContent initialHtml={card.badge} isHeading={true} />
                 </span>
               </div>
             )}
@@ -65,14 +60,14 @@ const renderComparisonCards = (comp, basePath, slug) => {
                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-xl shrink-0 shadow-inner ${
                    isHighlighted ? 'bg-white text-[#2f3438]' : 'bg-[#1a1a1a] text-white border border-white/10'
                  }`}>
-                   <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.icon`} initialHtml={card.icon} isHeading={true} />
+                   <HtmlContent initialHtml={card.icon} isHeading={true} />
                  </div>
                  <div className="flex flex-col w-full">
                     <h3 className="font-black text-2xl tracking-tighter text-white leading-none mb-1">
-                      <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.title`} initialHtml={card.title} isHeading={true} />
+                      <HtmlContent initialHtml={card.title} isHeading={true} />
                     </h3>
                     <p className={`text-[10px] font-bold uppercase tracking-[0.1em] leading-snug ${isHighlighted ? 'text-blue-300' : 'text-gray-500'}`}>
-                      <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.subtitle`} initialHtml={card.subtitle} isHeading={true} />
+                      <HtmlContent initialHtml={card.subtitle} isHeading={true} />
                     </p>
                  </div>
                </div>
@@ -82,10 +77,10 @@ const renderComparisonCards = (comp, basePath, slug) => {
               {card.metrics?.map((m, mIdx) => (
                 <div key={mIdx}>
                   <div className={`text-[11px] uppercase tracking-[0.15em] font-black mb-1.5 ${isHighlighted ? 'text-[#ad5b2b]' : 'text-blue-400/60'}`}>
-                    <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.metrics.${mIdx}.label`} initialHtml={m.label} isHeading={true} />
+                    <HtmlContent initialHtml={m.label} isHeading={true} />
                   </div>
                   <div className={`text-[14px] font-medium leading-relaxed ${isHighlighted ? 'text-gray-100' : 'text-gray-300'}`}>
-                    <LiveEditableField docId={slug} fieldPath={`${basePath}.cards.${idx}.metrics.${mIdx}.value`} initialHtml={m.value} />
+                    <HtmlContent initialHtml={m.value} />
                   </div>
                 </div>
               ))}
@@ -169,10 +164,10 @@ export default async function BlogPostPage({ params }) {
               </div>
             )}
             <h1 className="font-serif text-4xl md:text-5xl lg:text-[4rem] font-medium tracking-tight text-[#2f3438] leading-[1.05]">
-              <LiveEditableField docId={slug} fieldPath="hero.title" initialHtml={post.hero?.title} isHeading={true} />
+              <HtmlContent initialHtml={post.hero?.title} isHeading={true} />
             </h1>
             <div className="text-lg md:text-xl text-black/58 font-medium leading-relaxed max-w-3xl">
-              <LiveEditableField docId={slug} fieldPath="hero.description" initialHtml={post.hero?.description} isHeading={true} />
+              <HtmlContent initialHtml={post.hero?.description} isHeading={true} />
             </div>
             <div className="flex flex-wrap gap-4 items-center text-xs font-mono uppercase tracking-widest text-black/42 font-bold pt-4">
               <span className="flex items-center gap-2">
@@ -191,7 +186,7 @@ export default async function BlogPostPage({ params }) {
                 {post.tldr.map((point, i) => (
                   <li key={i} className="flex items-start gap-3 text-gray-800 font-medium">
                     <span className="text-[#ad5b2b] font-black mt-0.5">•</span> 
-                    <LiveEditableField docId={slug} fieldPath={`tldr.${i}`} initialHtml={point} isHeading={true} />
+                    <HtmlContent initialHtml={point} isHeading={true} />
                   </li>
                 ))}
               </ul>
@@ -204,7 +199,7 @@ export default async function BlogPostPage({ params }) {
           {post.quickAnswer && (
             <section className="pt-8 scroll-mt-32">
               <h2 className="text-3xl md:text-4xl font-black tracking-tighter text-[#2f3438]">
-                <LiveEditableField docId={slug} fieldPath="quickAnswer" initialHtml={post.quickAnswer} isHeading={true} />
+                <HtmlContent initialHtml={post.quickAnswer} isHeading={true} />
               </h2>
             </section>
           )}
@@ -214,7 +209,7 @@ export default async function BlogPostPage({ params }) {
             <section className="space-y-6 text-gray-700 text-lg leading-relaxed font-medium">
               {post.intro.map((para, i) => (
                 <div key={i}>
-                  <LiveEditableField docId={slug} fieldPath={`intro.${i}`} initialHtml={para} />
+                  <HtmlContent initialHtml={para} />
                 </div>
               ))}
             </section>
@@ -226,11 +221,11 @@ export default async function BlogPostPage({ params }) {
             <section className="rounded-[1.35rem] border border-[#ad5b2b]/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.05)]">
               <p className="mb-4 text-[10px] font-black uppercase tracking-[0.22em] text-[#ad5b2b]">Download resource</p>
               <h2 className="text-3xl font-black tracking-tight text-[#2f3438]">
-                <LiveEditableField docId={slug} fieldPath="downloadAsset.title" initialHtml={post.downloadAsset.title || "Download the guide"} isHeading={true} />
+                <HtmlContent initialHtml={post.downloadAsset.title || "Download the guide"} isHeading={true} />
               </h2>
               {post.downloadAsset.description && (
                 <div className="mt-4 text-base font-medium leading-relaxed text-black/58">
-                  <LiveEditableField docId={slug} fieldPath="downloadAsset.description" initialHtml={post.downloadAsset.description} />
+                  <HtmlContent initialHtml={post.downloadAsset.description} />
                 </div>
               )}
               {post.downloadAsset.fileUrl && (
@@ -253,12 +248,12 @@ export default async function BlogPostPage({ params }) {
           {post.sections && post.sections.map((sec, i) => (
             <section key={i} id={sec.id} className="space-y-6 pt-8 scroll-mt-32">
               <h2 className="text-3xl md:text-4xl font-black tracking-tighter text-[#2f3438]">
-                <LiveEditableField docId={slug} fieldPath={`sections.${i}.heading`} initialHtml={sec.heading} isHeading={true} />
+                <HtmlContent initialHtml={sec.heading} isHeading={true} />
               </h2>
               
               {sec.contentType === 'definition' && sec.content[0] && (
                 <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 text-blue-900 font-bold mb-6 text-lg">
-                  <LiveEditableField docId={slug} fieldPath={`sections.${i}.content.0`} initialHtml={sec.content[0]} />
+                  <HtmlContent initialHtml={sec.content[0]} />
                 </div>
               )}
 
@@ -267,7 +262,7 @@ export default async function BlogPostPage({ params }) {
                 if (!para) return null;
                 return (
                   <div key={idx} className="text-gray-700 text-lg leading-relaxed font-medium">
-                    <LiveEditableField docId={slug} fieldPath={`sections.${i}.content.${idx}`} initialHtml={para} />
+                    <HtmlContent initialHtml={para} />
                   </div>
                 );
               })}
@@ -278,7 +273,7 @@ export default async function BlogPostPage({ params }) {
                     <li key={idx} className={`leading-relaxed ${sec.contentType === 'howto' ? 'pl-2' : 'flex items-start gap-3'}`}>
                       {sec.contentType !== 'howto' && <span className="text-[#ad5b2b] font-black mt-1">✓</span>}
                       <span className={sec.contentType !== 'howto' ? "text-gray-700 font-medium text-lg" : "block mt-1 font-medium text-gray-600 text-lg"}>
-                        <LiveEditableField docId={slug} fieldPath={`sections.${i}.list.${idx}`} initialHtml={item} isHeading={true} />
+                        <HtmlContent initialHtml={item} isHeading={true} />
                       </span>
                     </li>
                   ))}
@@ -286,17 +281,17 @@ export default async function BlogPostPage({ params }) {
               )}
 
               {/* RENDER H2 SAAS CARDS */}
-              {renderComparisonCards(sec.comparison, `sections.${i}.comparison`, slug)}
+              {renderComparisonCards(sec.comparison)}
 
               {sec.subheadings?.map((sub, idx) => (
                 <div key={idx} className="pt-8 space-y-5">
                   <h3 className="text-2xl font-black tracking-tight text-[#2f3438]">
-                    <LiveEditableField docId={slug} fieldPath={`sections.${i}.subheadings.${idx}.title`} initialHtml={sub.title} isHeading={true} />
+                    <HtmlContent initialHtml={sub.title} isHeading={true} />
                   </h3>
                   
                   {sub.content?.map((para, pIdx) => para && (
                     <div key={pIdx} className="text-gray-700 text-lg leading-relaxed font-medium">
-                      <LiveEditableField docId={slug} fieldPath={`sections.${i}.subheadings.${idx}.content.${pIdx}`} initialHtml={para} />
+                      <HtmlContent initialHtml={para} />
                     </div>
                   ))}
                   
@@ -306,7 +301,7 @@ export default async function BlogPostPage({ params }) {
                         <li key={lIdx} className="flex items-start gap-3 leading-relaxed">
                           <span className="text-[#ccff00] font-black mt-1">✓</span>
                           <span className="text-gray-700 font-medium text-lg">
-                            <LiveEditableField docId={slug} fieldPath={`sections.${i}.subheadings.${idx}.list.${lIdx}`} initialHtml={item} isHeading={true} />
+                            <HtmlContent initialHtml={item} isHeading={true} />
                           </span>
                         </li>
                       ))}
@@ -314,7 +309,7 @@ export default async function BlogPostPage({ params }) {
                   )}
 
                   {/* RENDER H3 SAAS CARDS */}
-                  {renderComparisonCards(sub.comparison, `sections.${i}.subheadings.${idx}.comparison`, slug)}
+                  {renderComparisonCards(sub.comparison)}
                 </div>
               ))}
             </section>
@@ -327,10 +322,10 @@ export default async function BlogPostPage({ params }) {
               <div className="absolute bottom-[-50px] left-[-50px] w-40 h-40 bg-[#ad5b2b]/20 blur-[60px] rounded-full pointer-events-none"></div>
               
               <h2 className="text-3xl md:text-4xl font-black tracking-tighter text-white mb-4 relative z-10">
-                <LiveEditableField docId={slug} fieldPath="toolBlock.title" initialHtml={post.toolBlock.title} isHeading={true} />
+                <HtmlContent initialHtml={post.toolBlock.title} isHeading={true} />
               </h2>
               <div className="text-gray-400 font-medium mb-10 max-w-lg mx-auto relative z-10 text-lg">
-                <LiveEditableField docId={slug} fieldPath="toolBlock.description" initialHtml={post.toolBlock.description} isHeading={true} />
+                <HtmlContent initialHtml={post.toolBlock.description} isHeading={true} />
               </div>
 
               <Link href={post.toolBlock.ctaLink || post.toolBlock.ctaHref || "/seoauditor"} className="relative z-10 inline-flex items-center gap-2 bg-[#ccff00] text-[#2f3438] px-10 py-4 rounded-full font-black text-xs uppercase tracking-widest hover:bg-[#b3e600] transition-all active:scale-95 shadow-[0_10px_30px_rgba(204,255,0,0.2)]">
@@ -348,13 +343,13 @@ export default async function BlogPostPage({ params }) {
                 {post.faqs.map((faq, i) => (
                   <details key={i} className="group border border-gray-200 bg-white rounded-2xl [&_summary::-webkit-details-marker]:hidden cursor-pointer shadow-sm hover:border-[#ad5b2b]/30 transition-colors">
                     <summary className="flex items-center justify-between p-6 font-bold text-lg text-gray-900">
-                      <LiveEditableField docId={slug} fieldPath={`faqs.${i}.question`} initialHtml={faq.question} isHeading={true} />
+                      <HtmlContent initialHtml={faq.question} isHeading={true} />
                       <span className="transition group-open:rotate-180 text-[#ad5b2b]">
                         <svg fill="none" height="24" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
                       </span>
                     </summary>
                     <div className="px-6 pb-6 text-gray-600 font-medium leading-relaxed mt-[-10px]">
-                      <LiveEditableField docId={slug} fieldPath={`faqs.${i}.answer`} initialHtml={faq.answer} />
+                      <HtmlContent initialHtml={faq.answer} />
                     </div>
                   </details>
                 ))}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import posthog from "posthog-js";
+import { getVisitorLocation } from "@/lib/visitor-location";
 
 const goals = ["SEO help", "AI visibility", "Website help", "Not sure yet"];
 
@@ -31,6 +32,7 @@ export default function ContactForm() {
         name: form.name.trim(),
         email: form.email.trim(),
         goal: form.goal,
+        ...(await getVisitorLocation()),
         capturedAt: serverTimestamp(),
       });
       posthog.capture("contact_lead_submitted", { goal: form.goal });
@@ -109,7 +111,7 @@ export default function ContactForm() {
       </div>
 
       {status === "error" && <p className="mt-3 text-sm font-bold text-red-700">Could not send this. Email abdullah@klarai.uk instead.</p>}
-      <p className="mt-4 text-xs font-semibold leading-relaxed text-black/42">Only name and email are required.</p>
+      <p className="mt-4 text-xs font-semibold leading-relaxed text-black/42">Only name and email are required. We may also save your IP address and approximate city and country. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</p>
     </div>
   );
 }

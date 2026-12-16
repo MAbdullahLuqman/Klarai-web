@@ -3,9 +3,10 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, increment, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import posthog from "posthog-js";
+import { getVisitorLocation } from "@/lib/visitor-location";
 import {
   Activity,
   AlertTriangle,
@@ -218,6 +219,10 @@ function AuditorCore() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [scanId, setScanId] = useState(null);
+  const [auditEmail, setAuditEmail] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [leadStatus, setLeadStatus] = useState("idle");
   const hasTriggeredAuto = useRef(false);
   const reportRef = useRef(null);
 
@@ -227,6 +232,10 @@ function AuditorCore() {
     setError("");
     setSaveError("");
     setResult(null);
+    setScanId(null);
+    setAuditEmail("");
+    setMarketingConsent(false);
+    setLeadStatus("idle");
     posthog.capture("seo_audit_started", { mode });
 
     try {
@@ -243,13 +252,16 @@ function AuditorCore() {
       setFilter("all");
       setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
       try {
-        await addDoc(collection(db, "scans"), {
+        const scan = await addDoc(collection(db, "scans"), {
           website: data.url || targetUrl.trim() || "Pasted HTML",
           keyword: keyword.trim(),
           mode,
           score: data.scores.overall,
+          ...(await getVisitorLocation()),
+          pdfClicks: 0,
           scannedAt: serverTimestamp(),
         });
+        setScanId(scan.id);
       } catch (saveFailure) {
         console.error("Audit scan could not be saved:", saveFailure);
         setSaveError("Your report is ready, but this scan could not be saved to our records.");
@@ -260,6 +272,47 @@ function AuditorCore() {
       setLoading(false);
     }
   }, [html, keyword, mode, url]);
+
+  const handlePdfClick = async () => {
+    posthog.capture("seo_audit_report_downloaded");
+    if (scanId) {
+      try {
+        await updateDoc(doc(db, "scans", scanId), {
+          pdfClicks: increment(1),
+          lastPdfClickedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        console.error("PDF click could not be saved:", error);
+        setSaveError("Your report is ready, but this PDF click could not be saved to our records.");
+      }
+    }
+    window.print();
+  };
+
+  const submitAuditLead = async (event) => {
+    event.preventDefault();
+    if (!result || leadStatus === "saving") return;
+    const email = auditEmail.trim();
+    if (!email) return;
+    setLeadStatus("saving");
+    try {
+      await addDoc(collection(db, "leads"), {
+        source: "seo_audit",
+        email,
+        website: result.url || url.trim() || "Pasted HTML",
+        score: result.scores.overall,
+        ...(scanId ? { scanId } : {}),
+        marketingConsent,
+        ...(await getVisitorLocation()),
+        capturedAt: serverTimestamp(),
+      });
+      posthog.capture("seo_audit_lead_submitted", { marketing_consent: marketingConsent });
+      setLeadStatus("sent");
+    } catch (leadError) {
+      console.error("Audit lead could not be saved:", leadError);
+      setLeadStatus("error");
+    }
+  };
 
   useEffect(() => {
     if (autoStart && defaultUrl && !hasTriggeredAuto.current) {
@@ -362,7 +415,7 @@ function AuditorCore() {
                 {error}
               </p>
             )}
-            <p className="mt-5 border-t border-black/8 pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-black/38">Scan URL and score are saved for internal analytics. Pasted HTML is not saved.</p>
+            <p className="mt-5 border-t border-black/8 pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-black/38">Scan URL, score, IP address and approximate city and country are saved. Pasted HTML is not saved. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</p>
           </form>
         </div>
       </section>
@@ -404,7 +457,7 @@ function AuditorCore() {
           <div id="seo-audit-report" className="mx-auto max-w-[1240px] space-y-5">
             {saveError && <p role="alert" className="hide-on-print rounded-md border border-red-700/25 bg-red-700/10 px-4 py-3 text-sm font-bold text-red-800">{saveError}</p>}
             <div className="hide-on-print flex justify-end">
-              <button onClick={() => { posthog.capture("seo_audit_report_downloaded"); window.print(); }} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
+              <button onClick={handlePdfClick} className="inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-3 text-sm font-black text-[#2f3438] transition hover:border-[#ad5b2b]/40">
                 <Download size={16} />
                 Download PDF
               </button>
@@ -435,6 +488,33 @@ function AuditorCore() {
                     return <ScoreGauge key={category.key} score={category.score} color={meta.color} label={meta.label} sublabel={meta.blurb} />;
                   })}
                 </div>
+              </div>
+            </section>
+
+            <section className="hide-on-print rounded-[1.15rem] border border-black/8 bg-white p-6 shadow-[0_20px_70px_rgba(0,0,0,0.04)] sm:p-8">
+              <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#ad5b2b]">Your next step</p>
+                  <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">Want a second opinion on your results?</h2>
+                  <p className="mt-3 max-w-md text-sm font-medium leading-relaxed text-black/55">Leave your email and KLARAI can follow up about this audit. Your full report and PDF are available without signing up.</p>
+                </div>
+                {leadStatus === "sent" ? (
+                  <p role="status" className="rounded-md border border-[#6f8fa3]/25 bg-[#6f8fa3]/10 px-5 py-4 text-sm font-bold text-[#2f3438]">Thanks. We have your audit enquiry and will reply by email.</p>
+                ) : (
+                  <form onSubmit={submitAuditLead} className="space-y-4">
+                    <label className="block">
+                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-black/45">Your email</span>
+                      <input type="email" required autoComplete="email" value={auditEmail} onChange={(event) => setAuditEmail(event.target.value)} placeholder="you@example.com" className="mt-2 min-h-14 w-full rounded-md border border-black/10 bg-[#f9f5ec] px-4 text-base font-bold outline-none focus:border-[#ad5b2b]" />
+                    </label>
+                    <label className="flex cursor-pointer items-start gap-3 text-xs font-medium leading-relaxed text-black/60">
+                      <input type="checkbox" checked={marketingConsent} onChange={(event) => setMarketingConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#ad5b2b]" />
+                      <span>Email me occasional SEO and AI search tips from KLARAI. I can unsubscribe at any time.</span>
+                    </label>
+                    <button type="submit" disabled={leadStatus === "saving"} className="min-h-12 w-full rounded-md bg-[#ad5b2b] px-6 text-sm font-black text-white transition hover:bg-[#8d4822] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">{leadStatus === "saving" ? "Sending..." : "Request a follow-up"}</button>
+                    {leadStatus === "error" && <p role="alert" className="text-sm font-bold text-red-800">We could not save your email. Please try again.</p>}
+                    <p className="text-xs leading-relaxed text-black/45">We will use your email to reply about this audit. We will send marketing only if you tick the box. See our <Link href="/privacy-policy" className="underline">Privacy Policy</Link>.</p>
+                  </form>
+                )}
               </div>
             </section>
 

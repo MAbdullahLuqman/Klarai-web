@@ -4,6 +4,7 @@ import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import posthog from "posthog-js";
+import { getVisitorLocation } from "@/lib/visitor-location";
 
 export default function ServiceLeadForm({ service = "Service enquiry", source = "service_page" }) {
   const [form, setForm] = useState({ name: "", email: "", website: "", problem: "", company: "" });
@@ -24,6 +25,7 @@ export default function ServiceLeadForm({ service = "Service enquiry", source = 
         email: form.email.trim(),
         website: form.website.trim(),
         problem: form.problem.trim(),
+        ...(await getVisitorLocation()),
         capturedAt: serverTimestamp(),
       });
       posthog.capture("service_lead_submitted", { service });
@@ -57,6 +59,7 @@ export default function ServiceLeadForm({ service = "Service enquiry", source = 
         {status === "saving" ? "Sending..." : "Send details"}
       </button>
       {status === "error" && <p className="service-lead-error text-sm font-bold text-red-200 sm:col-span-2">Could not send this. Email abdullah@klarai.uk instead.</p>}
+      <p className="text-xs text-white/60 sm:col-span-2">We may save your IP address and approximate city and country. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</p>
     </form>
   );
 }

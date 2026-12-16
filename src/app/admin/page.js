@@ -15,7 +15,7 @@ import EmptyState from '@/components/admin/EmptyState';
 import PageHeader from '@/components/admin/PageHeader';
 
 // Import the new Headless Notion-Style Editor
-import TipTapEditor from '@/components/TipTapEditor';
+import PlainTextEditor from '@/components/PlainTextEditor';
 import JsonUploader from '@/components/admin/JsonUploader';
 import AdminShell from '@/components/admin/AdminShell';
 import AdminDashboardView from '@/components/admin/AdminDashboard';
@@ -709,14 +709,14 @@ export default function AdminDashboard() {
 
                             <div className="w-3/4 space-y-2">
                               <input placeholder="Anchor ID (technical-seo)" value={section.id || ""} onChange={(event) => updateServiceSection(sectionIndex, "id", event.target.value)} className="w-1/3 bg-transparent border-b border-white/10 p-2 text-sm focus:border-blue-500 outline-none text-gray-400" />
-                              <TipTapEditor label="H2 Heading" name={`service-section-${sectionIndex}-heading`} value={section.heading || ""} onChange={(event) => updateServiceSection(sectionIndex, "heading", event.target.value)} />
+                              <PlainTextEditor label="H2 Heading" name={`service-section-${sectionIndex}-heading`} value={section.heading || ""} onChange={(event) => updateServiceSection(sectionIndex, "heading", event.target.value)} />
                             </div>
 
                             <div className="space-y-4 border-l-2 border-white/10 pl-4">
                               <label className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Paragraphs</label>
                               {(section.content || []).map((paragraph, paragraphIndex) => (
                                 <div key={paragraphIndex} className="flex gap-2 items-start mb-2">
-                                  <div className="flex-1"><TipTapEditor name={`service-section-${sectionIndex}-para-${paragraphIndex}`} value={paragraph} onChange={(event) => updateServiceSectionArray(sectionIndex, "content", paragraphIndex, event.target.value)} /></div>
+                                  <div className="flex-1"><PlainTextEditor name={`service-section-${sectionIndex}-para-${paragraphIndex}`} value={paragraph} onChange={(event) => updateServiceSectionArray(sectionIndex, "content", paragraphIndex, event.target.value)} /></div>
                                   <button type="button" onClick={() => updateServiceSection(sectionIndex, "content", (section.content || []).filter((_, index) => index !== paragraphIndex))} className="bg-red-500/10 text-red-500 h-[42px] px-3 rounded hover:bg-red-500/20">✕</button>
                                 </div>
                               ))}
@@ -733,11 +733,11 @@ export default function AdminDashboard() {
                                 <div key={subIndex} className="bg-black/50 p-4 border border-white/5 rounded space-y-4 relative">
                                   <button type="button" onClick={() => updateServiceSection(sectionIndex, "subheadings", (section.subheadings || []).filter((_, index) => index !== subIndex))} className="absolute top-4 right-4 text-red-500 hover:text-red-400 text-xs font-bold uppercase">✕ Remove H3</button>
                                   <div className="w-3/4">
-                                    <TipTapEditor label="H3 Title" name={`service-section-${sectionIndex}-sub-${subIndex}-title`} value={subheading.title || ""} onChange={(event) => updateServiceSubheading(sectionIndex, subIndex, "title", event.target.value)} />
+                                    <PlainTextEditor label="H3 Title" name={`service-section-${sectionIndex}-sub-${subIndex}-title`} value={subheading.title || ""} onChange={(event) => updateServiceSubheading(sectionIndex, subIndex, "title", event.target.value)} />
                                   </div>
                                   {(subheading.content || []).map((paragraph, paragraphIndex) => (
                                     <div key={paragraphIndex} className="flex gap-2 items-start mb-2">
-                                      <div className="flex-1"><TipTapEditor name={`service-section-${sectionIndex}-sub-${subIndex}-para-${paragraphIndex}`} value={paragraph} onChange={(event) => updateServiceSubheading(sectionIndex, subIndex, "content", event.target.value, paragraphIndex)} /></div>
+                                      <div className="flex-1"><PlainTextEditor name={`service-section-${sectionIndex}-sub-${subIndex}-para-${paragraphIndex}`} value={paragraph} onChange={(event) => updateServiceSubheading(sectionIndex, subIndex, "content", event.target.value, paragraphIndex)} /></div>
                                       <button type="button" onClick={() => updateServiceSubheading(sectionIndex, subIndex, "content", (subheading.content || []).filter((_, index) => index !== paragraphIndex))} className="bg-red-500/10 text-red-500 h-[42px] px-3 rounded hover:bg-red-500/20">✕</button>
                                     </div>
                                   ))}
@@ -761,7 +761,7 @@ export default function AdminDashboard() {
                           {renderSectionHeader("hero", "Block 1: Hero Section")}
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Main H1 Headline</label><input type="text" value={content[activeTab].hero?.h1 || ""} onChange={(e) => handleNestedChange('hero', 'h1', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white font-bold" /></div>
-                              <TipTapEditor label="Subheadline" name="sub" value={content[activeTab].hero?.sub || ""} onChange={(e) => handleNestedChange('hero', 'sub', e.target.value)} />
+                              <PlainTextEditor label="Subheadline" name="sub" value={content[activeTab].hero?.sub || ""} onChange={(e) => handleNestedChange('hero', 'sub', e.target.value)} />
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Trust Bar (Separate with | )</label><input type="text" value={content[activeTab].hero?.trust || ""} onChange={(e) => handleNestedChange('hero', 'trust', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
                               <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4 mt-4">
                                   <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Primary Button Text</label><input type="text" value={content[activeTab].hero?.btn1Text || ""} onChange={(e) => handleNestedChange('hero', 'btn1Text', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
@@ -776,8 +776,8 @@ export default function AdminDashboard() {
                           {renderSectionHeader("definition", "Block 2: Definition (Snippet Target)")}
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">H2 Headline</label><input type="text" value={content[activeTab].definition?.h2 || ""} onChange={(e) => handleNestedChange('definition', 'h2', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
-                              <TipTapEditor label="Paragraph (40-60 words)" name="para" value={content[activeTab].definition?.para || ""} onChange={(e) => handleNestedChange('definition', 'para', e.target.value)} />
-                              <TipTapEditor label="Bullet Points (One per line)" name="bullets" value={content[activeTab].definition?.bullets || ""} onChange={(e) => handleNestedChange('definition', 'bullets', e.target.value)} />
+                              <PlainTextEditor label="Paragraph (40-60 words)" name="para" value={content[activeTab].definition?.para || ""} onChange={(e) => handleNestedChange('definition', 'para', e.target.value)} />
+                              <PlainTextEditor label="Bullet Points (One per line)" name="bullets" value={content[activeTab].definition?.bullets || ""} onChange={(e) => handleNestedChange('definition', 'bullets', e.target.value)} />
                           </div>
                       </section>
 
@@ -785,7 +785,7 @@ export default function AdminDashboard() {
                           {renderSectionHeader("included", "Block 3: What's Included")}
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">H2 Headline</label><input type="text" value={content[activeTab].included?.h2 || ""} onChange={(e) => handleNestedChange('included', 'h2', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
-                              <TipTapEditor label="Items (Format: Title: Description) - One per line" name="items" value={content[activeTab].included?.items || ""} onChange={(e) => handleNestedChange('included', 'items', e.target.value)} />
+                              <PlainTextEditor label="Items (Format: Title: Description) - One per line" name="items" value={content[activeTab].included?.items || ""} onChange={(e) => handleNestedChange('included', 'items', e.target.value)} />
                           </div>
                       </section>
 
@@ -793,7 +793,7 @@ export default function AdminDashboard() {
                           {renderSectionHeader("process", "Block 4: Process")}
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">H2 Headline</label><input type="text" value={content[activeTab].process?.h2 || ""} onChange={(e) => handleNestedChange('process', 'h2', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
-                              <TipTapEditor label="Steps (Format: Step Title: Description) - One per line" name="steps" value={content[activeTab].process?.steps || ""} onChange={(e) => handleNestedChange('process', 'steps', e.target.value)} />
+                              <PlainTextEditor label="Steps (Format: Step Title: Description) - One per line" name="steps" value={content[activeTab].process?.steps || ""} onChange={(e) => handleNestedChange('process', 'steps', e.target.value)} />
                           </div>
                       </section>
 
@@ -802,7 +802,7 @@ export default function AdminDashboard() {
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">H2 Headline</label><input type="text" value={content[activeTab].results?.h2 || ""} onChange={(e) => handleNestedChange('results', 'h2', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Case Study (Format: Niche | Metric | Outcome)</label><input type="text" value={content[activeTab].results?.caseStudy || ""} onChange={(e) => handleNestedChange('results', 'caseStudy', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
-                              <TipTapEditor label="Testimonial Quote" name="quote" value={content[activeTab].results?.quote || ""} onChange={(e) => handleNestedChange('results', 'quote', e.target.value)} />
+                              <PlainTextEditor label="Testimonial Quote" name="quote" value={content[activeTab].results?.quote || ""} onChange={(e) => handleNestedChange('results', 'quote', e.target.value)} />
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Testimonial Author</label><input type="text" value={content[activeTab].results?.author || ""} onChange={(e) => handleNestedChange('results', 'author', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
                           </div>
                       </section>
@@ -833,7 +833,7 @@ export default function AdminDashboard() {
                                       <label className="block text-xs text-gray-500 font-bold uppercase mb-2">Question</label>
                                       <input type="text" value={faq.question || ""} onChange={(event) => updateServiceFaqs(serviceFaqs.map((item, itemIndex) => itemIndex === index ? { ...item, question: event.target.value } : item))} className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-sm text-white font-bold" />
                                     </div>
-                                    <TipTapEditor label="Answer" name={`service-faq-${index}-answer`} value={faq.answer || ""} onChange={(event) => updateServiceFaqs(serviceFaqs.map((item, itemIndex) => itemIndex === index ? { ...item, answer: event.target.value } : item))} />
+                                    <PlainTextEditor label="Answer" name={`service-faq-${index}-answer`} value={faq.answer || ""} onChange={(event) => updateServiceFaqs(serviceFaqs.map((item, itemIndex) => itemIndex === index ? { ...item, answer: event.target.value } : item))} />
                                   </div>
                                 ))}
                               </div>
@@ -844,7 +844,7 @@ export default function AdminDashboard() {
                           {renderSectionHeader("cta", "Block 8: Final CTA")}
                           <div className="space-y-4">
                               <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">H2 Headline</label><input type="text" value={content[activeTab].cta?.h2 || ""} onChange={(e) => handleNestedChange('cta', 'h2', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
-                              <TipTapEditor label="Description Text" name="text" value={content[activeTab].cta?.text || ""} onChange={(e) => handleNestedChange('cta', 'text', e.target.value)} />
+                              <PlainTextEditor label="Description Text" name="text" value={content[activeTab].cta?.text || ""} onChange={(e) => handleNestedChange('cta', 'text', e.target.value)} />
                               <div className="grid grid-cols-2 gap-4">
                                   <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Button Text</label><input type="text" value={content[activeTab].cta?.btnText || ""} onChange={(e) => handleNestedChange('cta', 'btnText', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-white" /></div>
                                   <div><label className="block text-xs text-gray-500 font-bold uppercase mb-2">Button Link URL</label><input type="text" value={content[activeTab].cta?.btnLink || ""} onChange={(e) => handleNestedChange('cta', 'btnLink', e.target.value)} className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#3b82f6]" /></div>
@@ -878,6 +878,7 @@ function LeadsView() {
   const [leads, setLeads] = useState([]);
   const [scans, setScans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -915,6 +916,21 @@ function LeadsView() {
     };
     fetchData();
   }, []);
+
+  const removeRecord = async (collectionName, id) => {
+    if (!window.confirm(`Delete this ${collectionName === 'leads' ? 'lead' : 'scan'} permanently?`)) return;
+    setDeletingId(id);
+    try {
+      await deleteDoc(doc(db, collectionName, id));
+      if (collectionName === 'leads') setLeads((items) => items.filter((item) => item.id !== id));
+      else setScans((items) => items.filter((item) => item.id !== id));
+    } catch (error) {
+      console.error('Could not delete record:', error);
+      alert('Could not delete this record. Check your Firestore permissions.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto p-8 h-full bg-[#030303]">
@@ -964,6 +980,9 @@ function LeadsView() {
                 <thead>
                   <tr className="bg-[#111] border-b border-white/10">
                     <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Date & Time</th>
+                    <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Visitor Country</th>
+                    <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">City</th>
+                    <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">IP Address</th>
                     {activeTab === 'leads' && (
                       <>
                         <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Prospect Name</th>
@@ -972,36 +991,43 @@ function LeadsView() {
                       </>
                     )}
                     <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Website</th>
-                    {activeTab === 'scans' && <><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Keyword</th><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Score</th></>}
+                    {activeTab === 'scans' && <><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Keyword</th><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Score</th><th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">PDF Clicks</th></>}
                     {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Target Area</th>}
                     {activeTab === 'leads' && <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Message</th>}
+                    <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-gray-500">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {activeTab === 'leads' && leads.length === 0 && (
-                    <tr><td colSpan="7" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No leads captured yet.</td></tr>
+                    <tr><td colSpan="11" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No leads captured yet.</td></tr>
                   )}
                   {activeTab === 'scans' && scans.length === 0 && (
-                    <tr><td colSpan="4" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No scans run yet.</td></tr>
+                    <tr><td colSpan="9" className="py-12 text-center text-gray-500 text-xs tracking-widest uppercase">No scans run yet.</td></tr>
                   )}
 
                   {activeTab === 'leads' && leads.map((lead) => (
                     <tr key={lead.id} className="hover:bg-white/5 transition-colors group">
                       <td className="py-4 px-6 text-xs text-gray-500 font-mono group-hover:text-gray-400">{lead.date}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{lead.country || '—'}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{lead.city || '—'}</td>
+                      <td className="py-4 px-6 text-xs font-mono text-gray-400">{lead.ip || '—'}</td>
                       <td className="py-4 px-6 text-sm font-bold text-white">{lead.name ? lead.name : <span className="text-gray-500 italic font-medium">Anonymous</span>}</td>
                       <td className="py-4 px-6">
                         <div className="text-sm font-medium text-emerald-400">{lead.contact || lead.email}</div>
                         {lead.phone && <div className="text-xs text-gray-500 mt-1 tracking-wider">📞 {lead.phone}</div>}
                       </td>
                       <td className="py-4 px-6">
-                        {lead.sourceBlogSlug || lead.primaryGoal || lead.goal ? (
+                        {lead.sourceBlogSlug || lead.primaryGoal || lead.goal || lead.source || lead.service ? (
                           <div className="flex flex-col gap-2">
                             {(lead.primaryGoal || lead.goal) && <span className="inline-block w-fit px-3 py-1 bg-blue-600/20 text-blue-400 border border-blue-500/30 text-[9px] uppercase tracking-widest rounded-full font-bold">{lead.primaryGoal || lead.goal}</span>}
                             {lead.sourceBlogSlug && <span className="text-xs text-gray-300">/blog/{lead.sourceBlogSlug}</span>}
                             {lead.source && <span className="text-[10px] uppercase tracking-widest text-gray-600">{lead.source.replaceAll('_', ' ')}</span>}
+                            {lead.source === 'seo_audit' && <span className="text-xs text-gray-400">Audit score: {typeof lead.score === 'number' ? `${lead.score}/100` : '—'}</span>}
+                            {lead.source === 'seo_audit' && <span className={`text-[10px] font-bold uppercase tracking-wider ${lead.marketingConsent ? 'text-emerald-400' : 'text-gray-500'}`}>Marketing: {lead.marketingConsent ? 'opted in' : 'not opted in'}</span>}
+                            {lead.service && <span className="text-[10px] uppercase tracking-widest text-gray-600">{lead.service}</span>}
                           </div>
                         ) : (
-                          <span className="inline-block px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] uppercase tracking-widest rounded-full font-bold">PDF Download</span>
+                          <span className="text-xs text-gray-500">Unknown source</span>
                         )}
                       </td>
                       <td className="py-4 px-6 text-sm font-medium text-gray-300">
@@ -1011,17 +1037,23 @@ function LeadsView() {
                       </td>
                       <td className="py-4 px-6 text-sm text-gray-300">{lead.postcode || <span className="text-gray-600 italic">N/A</span>}</td>
                       <td className="max-w-xs whitespace-normal py-4 px-6 text-sm font-medium leading-relaxed text-gray-400">{lead.message || <span className="text-gray-700 italic">No message</span>}</td>
+                      <td className="py-4 px-6"><button type="button" onClick={() => removeRecord('leads', lead.id)} disabled={Boolean(deletingId)} aria-label={`Delete lead from ${lead.name || lead.email || 'unknown visitor'}`} className="min-h-9 rounded border border-red-500/30 px-2 text-xs text-red-400 hover:bg-red-500/10 disabled:opacity-50">Delete</button></td>
                     </tr>
                   ))}
 
                   {activeTab === 'scans' && scans.map((scan) => (
                     <tr key={scan.id} className="hover:bg-white/5 transition-colors group">
                       <td className="py-4 px-6 text-xs text-gray-500 font-mono group-hover:text-gray-400">{scan.date}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{scan.country || '—'}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{scan.city || '—'}</td>
+                      <td className="py-4 px-6 text-xs font-mono text-gray-400">{scan.ip || '—'}</td>
                       <td className="py-4 px-6 text-sm font-bold text-white">
                         {scan.website && scan.website !== 'Pasted HTML' ? <a href={scan.website.startsWith('http') ? scan.website : `https://${scan.website}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#3b82f6] hover:underline transition-colors">{scan.website}</a> : <span>{scan.website || 'Unknown'}</span>}
                       </td>
                       <td className="py-4 px-6 text-sm text-gray-300">{scan.keyword || '—'}</td>
                       <td className="py-4 px-6 text-sm text-gray-300">{typeof scan.score === 'number' ? `${scan.score}/100` : '—'}</td>
+                      <td className="py-4 px-6 text-sm text-gray-300">{scan.pdfClicks || 0}</td>
+                      <td className="py-4 px-6"><button type="button" onClick={() => removeRecord('scans', scan.id)} disabled={Boolean(deletingId)} aria-label={`Delete scan for ${scan.website || 'unknown website'}`} className="min-h-9 rounded border border-red-500/30 px-2 text-xs text-red-400 hover:bg-red-500/10 disabled:opacity-50">Delete</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1288,7 +1320,7 @@ function NicheBuilderView({ isEditing, pageId, initialData, refreshData, setView
 
           <div className="space-y-4 bg-[#0a0a0a] border border-white/10 p-6 rounded-lg">
             <h3 className="text-blue-400 uppercase tracking-widest text-[10px] font-bold">3. TL;DR Block</h3>
-            <TipTapEditor name="tldr" value={formData.tldr || ''} onChange={handleChange} placeholder="Direct, factual answer..." />
+            <PlainTextEditor name="tldr" value={formData.tldr || ''} onChange={handleChange} placeholder="Direct, factual answer..." />
           </div>
 
           <div className="space-y-4 bg-[#0a0a0a] border border-white/10 p-6 rounded-lg">
@@ -1296,8 +1328,8 @@ function NicheBuilderView({ isEditing, pageId, initialData, refreshData, setView
             {formData.h2Sections.map((sec, i) => (
               <div key={i} className="space-y-3 p-4 bg-[#111] border border-white/5 rounded">
                 <input placeholder="H2 Question" value={sec.question || ''} onChange={(e) => updateArray('h2Sections', i, 'question', e.target.value)} className="w-full bg-transparent border-b border-white/10 p-2 text-sm focus:border-blue-500 outline-none text-white font-bold" />
-                <TipTapEditor label="Direct Answer" name="directAnswer" value={sec.directAnswer || ''} onChange={(e) => updateArray('h2Sections', i, 'directAnswer', e.target.value)} />
-                <TipTapEditor label="Expansion" name="expansion" value={sec.expansion || ''} onChange={(e) => updateArray('h2Sections', i, 'expansion', e.target.value)} />
+                <PlainTextEditor label="Direct Answer" name="directAnswer" value={sec.directAnswer || ''} onChange={(e) => updateArray('h2Sections', i, 'directAnswer', e.target.value)} />
+                <PlainTextEditor label="Expansion" name="expansion" value={sec.expansion || ''} onChange={(e) => updateArray('h2Sections', i, 'expansion', e.target.value)} />
               </div>
             ))}
             <button type="button" onClick={() => addArrayItem('h2Sections', {question:'', directAnswer:'', expansion:''})} className="text-[10px] text-blue-400 uppercase tracking-widest font-bold hover:text-blue-300">+ Add H2 Section</button>
@@ -1308,7 +1340,7 @@ function NicheBuilderView({ isEditing, pageId, initialData, refreshData, setView
             {formData.faqs.map((faq, i) => (
               <div key={i} className="flex flex-col gap-2 p-4 border border-white/5 bg-[#111] rounded">
                 <input placeholder="Question" value={faq.q || ''} onChange={(e) => updateArray('faqs', i, 'q', e.target.value)} className="w-full bg-transparent border-b border-white/10 pb-2 text-sm focus:border-blue-500 outline-none text-white" />
-                <TipTapEditor placeholder="Answer" name="a" value={faq.a || ''} onChange={(e) => updateArray('faqs', i, 'a', e.target.value)} />
+                <PlainTextEditor placeholder="Answer" name="a" value={faq.a || ''} onChange={(e) => updateArray('faqs', i, 'a', e.target.value)} />
               </div>
             ))}
             <button type="button" onClick={() => addArrayItem('faqs', {q:'', a:''})} className="text-[10px] text-blue-400 uppercase tracking-widest font-bold hover:text-blue-300">+ Add FAQ</button>
@@ -1849,7 +1881,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
           {/* === SECTION 2: HERO DATA === */}
           <div className="p-6 bg-[#0a0a0a] border border-white/10 rounded-lg space-y-4">
             <h3 className="text-blue-400 uppercase text-[10px] font-bold tracking-widest">2. Hero Data</h3>
-            <TipTapEditor label="H1 Headline (Linkable)" name="title" value={formData.hero?.title || ''} onChange={(e)=>handleChange(e, 'hero')} />
+            <PlainTextEditor label="H1 Headline (Linkable)" name="title" value={formData.hero?.title || ''} onChange={(e)=>handleChange(e, 'hero')} />
             <textarea name="description" placeholder="Hero Subtext / Hook" required value={formData.hero?.description || ''} onChange={(e)=>handleChange(e, 'hero')} className="w-full bg-[#111] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none text-white rounded h-20" />
             <input name="coverImage" placeholder="Optional cover image URL. Leave empty for no image." value={formData.hero?.coverImage || ''} onChange={(e)=>handleChange(e, 'hero')} className="w-full bg-[#111] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none text-white rounded" />
           </div>
@@ -1860,7 +1892,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
             {(formData.tldr || []).map((point, i) => (
               <div key={`tldr-${i}`} className="flex gap-2 items-start mb-4">
                 <div className="flex-1">
-                  <TipTapEditor 
+                  <PlainTextEditor
                     name={`tldr-${i}`} 
                     value={point} 
                     onChange={(e)=>updateSimpleArray('tldr', i, e.target.value)} 
@@ -1878,7 +1910,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
           {/* === SECTION 3: MAIN QUESTION & INTRO PARAGRAPHS === */}
           <div className="p-6 bg-[#0a0a0a] border border-white/10 rounded-lg space-y-4">
             <h3 className="text-blue-400 uppercase text-[10px] font-bold tracking-widest">3. Main Blog Question & Intro</h3>
-            <TipTapEditor
+            <PlainTextEditor
               label="Main Blog Question"
               name="quickAnswer"
               value={formData.quickAnswer || ''}
@@ -1890,7 +1922,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
               <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block mb-2">Intro Paragraphs</label>
               {(formData.intro || []).map((para, i) => (
                 <div key={i} className="flex gap-2 items-start mb-4">
-                  <div className="flex-1"><TipTapEditor name={`intro-${i}`} value={para} onChange={(e)=>updateSimpleArray('intro', i, e.target.value)} /></div>
+                  <div className="flex-1"><PlainTextEditor name={`intro-${i}`} value={para} onChange={(e)=>updateSimpleArray('intro', i, e.target.value)} /></div>
                   <button type="button" onClick={()=>{const n=[...formData.intro]; n.splice(i,1); setFormData({...formData, intro: n})}} className="bg-red-500/10 text-red-500 h-[42px] px-3 rounded hover:bg-red-500/20">✕</button>
                 </div>
               ))}
@@ -1918,7 +1950,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
                 {/* H2 Setup */}
                 <div className="w-3/4 space-y-2">
                   <input placeholder="Anchor ID (what-is-seo)" value={sec.id || ''} onChange={(e)=>updateComplexArray('sections', i, 'id', e.target.value)} className="w-1/3 bg-transparent border-b border-white/10 p-2 text-sm focus:border-blue-500 outline-none text-gray-400" />
-                  <TipTapEditor label="H2 Heading (Linkable)" name={`sec-${i}-heading`} value={sec.heading || ''} onChange={(e)=>updateComplexArray('sections', i, 'heading', e.target.value)} />
+                  <PlainTextEditor label="H2 Heading (Linkable)" name={`sec-${i}-heading`} value={sec.heading || ''} onChange={(e)=>updateComplexArray('sections', i, 'heading', e.target.value)} />
                 </div>
 
                 {/* H2 Paragraphs */}
@@ -1926,7 +1958,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
                   <label className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Paragraphs</label>
                   {(sec.content || []).map((para, pIdx) => (
                     <div key={pIdx} className="flex gap-2 items-start mb-2">
-                      <div className="flex-1"><TipTapEditor name={`sec-${i}-para-${pIdx}`} value={para} onChange={(e)=>updateSectionArray(i, 'content', pIdx, e.target.value)} /></div>
+                      <div className="flex-1"><PlainTextEditor name={`sec-${i}-para-${pIdx}`} value={para} onChange={(e)=>updateSectionArray(i, 'content', pIdx, e.target.value)} /></div>
                       <button type="button" onClick={() => { const n=[...formData.sections]; n[i].content.splice(pIdx,1); setFormData({...formData, sections: n}); }} className="bg-red-500/10 text-red-500 h-[42px] px-3 rounded hover:bg-red-500/20">✕</button>
                     </div>
                   ))}
@@ -1952,13 +1984,13 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
                       <button type="button" onClick={() => { const n=[...formData.sections]; n[i].subheadings.splice(sIdx,1); setFormData({...formData, sections: n}); }} className="absolute top-4 right-4 text-red-500 hover:text-red-400 text-xs font-bold uppercase">✕ Remove H3</button>
                       
                       <div className="w-3/4">
-                        <TipTapEditor label="H3 Title (Linkable)" name={`sec-${i}-sub-${sIdx}-title`} value={sub.title || ''} onChange={(e) => updateSubheading(i, sIdx, 'title', e.target.value)} />
+                        <PlainTextEditor label="H3 Title (Linkable)" name={`sec-${i}-sub-${sIdx}-title`} value={sub.title || ''} onChange={(e) => updateSubheading(i, sIdx, 'title', e.target.value)} />
                       </div>
                       
                       {/* H3 Paragraphs */}
                       {(sub.content || []).map((subPara, spIdx) => (
                          <div key={spIdx} className="flex gap-2 items-start mb-2">
-                           <div className="flex-1"><TipTapEditor name={`sec-${i}-sub-${sIdx}-para-${spIdx}`} value={subPara} onChange={(e) => updateSubheading(i, sIdx, 'content', e.target.value, spIdx)} /></div>
+                           <div className="flex-1"><PlainTextEditor name={`sec-${i}-sub-${sIdx}-para-${spIdx}`} value={subPara} onChange={(e) => updateSubheading(i, sIdx, 'content', e.target.value, spIdx)} /></div>
                            <button type="button" onClick={() => { const n=[...formData.sections]; n[i].subheadings[sIdx].content.splice(spIdx,1); setFormData({...formData, sections: n}); }} className="bg-red-500/10 text-red-500 h-[42px] px-3 rounded hover:bg-red-500/20">✕</button>
                          </div>
                       ))}
@@ -2036,7 +2068,7 @@ function BlogBuilderView({ isEditing, pageId, initialData, refreshData, setViewM
               <div key={`faq-${i}`} className="p-4 bg-[#111] border border-white/5 rounded space-y-3 relative">
                 <button type="button" onClick={() => { const n=[...(formData.faqs||[])]; n.splice(i,1); setFormData({...formData, faqs: n}); }} className="absolute top-2 right-2 text-red-500 hover:text-red-400 text-[10px] font-bold uppercase">✕</button>
                 <input placeholder="Question" value={faq.question || ''} onChange={(e) => updateComplexArray('faqs', i, 'question', e.target.value)} className="w-full bg-transparent border-b border-white/10 p-2 text-sm focus:border-blue-500 outline-none text-white font-bold" />
-                <TipTapEditor label="Answer" name={`faq-ans-${i}`} value={faq.answer || ''} onChange={(e) => updateComplexArray('faqs', i, 'answer', e.target.value)} />
+                <PlainTextEditor label="Answer" name={`faq-ans-${i}`} value={faq.answer || ''} onChange={(e) => updateComplexArray('faqs', i, 'answer', e.target.value)} />
               </div>
             ))}
             <button type="button" onClick={()=>setFormData({...formData, faqs: [...(formData.faqs || []), {question:'', answer:''}]})} className="text-[10px] text-blue-400 uppercase tracking-widest font-bold">+ Add FAQ</button>
@@ -2225,7 +2257,7 @@ function StaticPageBuilder({ isEditing, pageId, initialData, refreshData, setVie
                 {/* Section Content */}
                 <div className="space-y-2 border-l-2 border-white/10 pl-4">
                   <label className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Content (Rich Text)</label>
-                  <TipTapEditor name={`section-${i}`} value={section.content || ''} onChange={(e) => updateSection(i, 'content', e.target.value)} />
+                  <PlainTextEditor name={`section-${i}`} value={section.content || ''} onChange={(e) => updateSection(i, 'content', e.target.value)} />
                 </div>
               </div>
             ))}

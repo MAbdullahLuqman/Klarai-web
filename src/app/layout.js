@@ -4,10 +4,9 @@ import "./site.css";
 import PublicSiteFrame from "@/components/PublicSiteFrame";
 import GlobalHeader from '@/components/GlobalHeader'; 
 import GlobalFooter from '@/components/GlobalFooter'; 
+import CookieConsent from '@/components/CookieConsent';
 import { canonical, jsonLd, organizationSchema, SITE_URL, websiteSchema } from '@/lib/seo-config';
 
-// THE FIX: Import the provider
-import { AdminModeProvider } from '@/context/AdminModeContext';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,11 +32,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }}
         />
-        
-        {/* THE FIX: Wrap your app inside the AdminModeProvider */}
-        <AdminModeProvider>
-          
-          <PublicSiteFrame>
+        <PublicSiteFrame>
           <GlobalHeader />
 
           <main className="flex-grow flex flex-col relative w-full">
@@ -45,9 +40,8 @@ export default function RootLayout({ children }) {
           </main>
 
           <GlobalFooter />
-          </PublicSiteFrame>
-          
-        </AdminModeProvider>
+          <CookieConsent />
+        </PublicSiteFrame>
 
       </body>
     </html>

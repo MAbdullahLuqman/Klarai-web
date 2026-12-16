@@ -20,6 +20,8 @@ if (!token) {
     api_host: host,
     defaults: "2026-08-30",
     capture_exceptions: true,
+    opt_out_capturing_by_default: true,
+    opt_out_persistence_by_default: true,
     debug: process.env.NODE_ENV === "development",
   });
 }

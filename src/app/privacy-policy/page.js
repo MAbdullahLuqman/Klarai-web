@@ -22,8 +22,24 @@ const sections = [
     "We may collect identity data, contact data, and technical data such as browser type, IP address, time zone setting, device information, and website interaction data.",
   ],
   [
+    "Visitor location on enquiries and scans",
+    "When you send an enquiry or run the SEO auditor, we save your IP address and approximate city and country with that record when available. We use our hosting provider's location signal or a browser request to ipwho.is, which also receives your IP address. We use this information to understand where requests come from and review misuse. We rely on our legitimate interests for this processing. The location can be wrong, for example when you use a VPN. The data stays with the lead or scan until we delete that record. The lookup does not use our analytics cookies and does not depend on your analytics choice. You can contact us to object to this processing.",
+  ],
+  [
     "How we use your data",
     "We use your personal data when the law allows us to, including when we need to respond to an enquiry, perform a contract, improve our services, protect the website, or comply with a legal obligation.",
+  ],
+  [
+    "Analytics and cookies",
+    "We use PostHog analytics only after you accept optional analytics cookies. You can change your choice through Cookie settings in the footer. See our Cookie Policy for more detail.",
+  ],
+  [
+    "PDF report clicks",
+    "When you select Download PDF after an SEO audit, we count the click and save the last click time with that scan. The button opens your browser's print dialog; we cannot tell whether you saved a PDF.",
+  ],
+  [
+    "SEO audit follow-ups",
+    "If you enter your email after an audit, we save it with the audited website, score, scan reference when available, and your marketing choice so we can reply about your results. The audit and PDF remain available without an email. We send marketing emails only when you separately opt in; you can unsubscribe at any time. We keep the enquiry until we delete it or you ask us to erase it, subject to any legal obligations.",
   ],
   [
     "Contact us",

@@ -78,6 +78,8 @@
   .site-work-card:nth-child(even) { margin-top: 64px; }
   .site-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-contact-layout { grid-template-columns: .8fr 1.2fr; padding-bottom: 120px; }
+  .site-contact-layout address { grid-column: 1; grid-row: 1; }
+  .site-contact-layout .site-contact-form { grid-column: 2; grid-row: 1; }
 }
 @media (max-width: 767px) {
   .site-hero { padding-block: 116px 56px; }

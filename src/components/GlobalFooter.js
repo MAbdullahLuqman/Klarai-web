@@ -31,8 +31,8 @@ export default function GlobalFooter() {
   return (
     <footer className={`home-footer ${homepageFonts}`}><div className="home-container">
       <div className="home-footer-top"><div><Link href="/" className="home-footer-title" aria-label="Klarai home">Klarai<span className="text-[#ad5b2b]">✳</span></Link><p>Search architecture, answer-engine visibility and high-converting web systems for UK-focused brands.</p><Link href="/contact" className="home-button mt-6">Start a conversation ↗</Link></div>
-        {[["Explore", platformLinks], ["Services", serviceLinks], ["Elsewhere", [["Privacy Policy", "/privacy-policy"], ["Terms of Service", "/terms-and-conditions"], ["LinkedIn", "https://www.linkedin.com/company/klarai-uk/"]]]].map(([title, links]) => <div className="home-footer-links" key={title}><h3>{title}</h3>{links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}</div>)}
-      </div><div className="home-footer-bottom"><span>© {new Date().getFullYear()} Klarai. All rights reserved.</span><span>Visibility engineered with trust.</span></div>
+        {[["Explore", platformLinks], ["Services", serviceLinks], ["Elsewhere", [["Privacy Policy", "/privacy-policy"], ["Cookie Policy", "/cookie-policy"], ["Terms of Service", "/terms-and-conditions"], ["LinkedIn", "https://www.linkedin.com/company/klarai-uk/"]]]].map(([title, links]) => <div className="home-footer-links" key={title}><h3>{title}</h3>{links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}</div>)}
+      </div><div className="home-footer-bottom"><span>© {new Date().getFullYear()} Klarai. All rights reserved.</span><button type="button" onClick={() => window.dispatchEvent(new Event("klarai:cookie-settings"))}>Cookie settings</button></div>
     </div></footer>
   );
 

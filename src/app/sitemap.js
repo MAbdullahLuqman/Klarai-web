@@ -41,6 +41,7 @@ const urls = [
   "/blog/aeo-vs-seo-vs-geo",
   "/blog/how-to-rank-google-ai-overviews-uk",
   "/privacy-policy",
+  "/cookie-policy",
   "/terms-and-conditions",
 ];
 

@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { db } from "@/lib/firebase";
 import { normalizeBlogWebsite, validateBlogOfferForm } from "@/lib/blogOfferValidation.mjs";
 import posthog from "posthog-js";
+import { getVisitorLocation } from "@/lib/visitor-location";
 
 const goals = [
   "More Emergency / Call-Out Jobs",
@@ -55,6 +56,7 @@ export function BlogOfferForm({ offer, slug, title }) {
         sourceBlogSlug: slug,
         sourceBlogTitle: title,
         offerPrice: offer.price || "$299",
+        ...(await getVisitorLocation()),
         createdAt: serverTimestamp(),
       });
       posthog.capture("blog_offer_requested", { primary_goal: form.primaryGoal || "not_selected" });
@@ -90,7 +92,7 @@ export function BlogOfferForm({ offer, slug, title }) {
       <button disabled={status === "saving"} className="mt-1 min-h-11 rounded-lg bg-[#1C1917] px-4 py-2.5 text-sm font-semibold leading-tight text-[#F5F2EB] transition-colors hover:bg-stone-800 active:scale-[0.98] disabled:opacity-60">
         {status === "saving" ? "Sending…" : offer.ctaText || "Get My 5-Keyword Plan →"}
       </button>
-      <p className="pt-1 text-[11px] leading-snug text-stone-500">No calls or commitment. Just a focused plan.</p>
+      <p className="pt-1 text-[11px] leading-snug text-stone-500">No calls or commitment. We may save your IP address and approximate city and country. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</p>
     </form>
   );
 }
